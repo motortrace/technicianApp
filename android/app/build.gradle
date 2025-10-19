@@ -82,7 +82,7 @@ android {
 
     namespace "com.motortracemobile"
     defaultConfig {
-        applicationId "com.motortracemobile"
+        applicationId "com.sahdeeyamob.technicianapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

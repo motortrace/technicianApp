@@ -99,11 +99,18 @@ export default function InspectionListScreen({ navigation }: { navigation: any }
     // If the inspection already contains checklistItems, use them; otherwise fetch full details
     const prepare = async () => {
       try {
+        const token = await getToken();
+        if (!inspection.id || !token) throw new Error('Missing inspection id or token');
+
+        // Update status to ONGOING when starting
+        await updateWorkOrderInspection(inspection.id, { status: "ONGOING" }, token);
+
+        // Update local state
+        setInspections(prev => prev.map(i => i.id === inspection.id ? { ...i, status: "ONGOING" } : i));
+
         // Use existing checklist if present
         let full = inspection as any;
         if (!inspection.checklistItems || inspection.checklistItems.length === 0) {
-          const token = await getToken();
-          if (!inspection.id || !token) throw new Error('Missing inspection id or token');
           full = await fetchInspectionReport(inspection.id, token);
         }
 
@@ -261,15 +268,15 @@ export default function InspectionListScreen({ navigation }: { navigation: any }
       const token = await getToken();
       if (!currentInspection.id || !token) throw new Error("Missing inspectionId or token");
       await updateWorkOrderInspection(currentInspection.id, {
+        status: "COMPLETED",
         isCompleted: true,
         checklistItems: currentInspection.checklistItems,
         notes: currentInspection.notes,
-        // add other fields as needed
       }, token);
       setInspections((prev) =>
         prev.map((insp) =>
           insp.id === currentInspection.id
-            ? { ...currentInspection, isCompleted: true }
+            ? { ...currentInspection, isCompleted: true, status: "COMPLETED" }
             : insp
         )
       );
@@ -381,7 +388,7 @@ export default function InspectionListScreen({ navigation }: { navigation: any }
                       { color: insp.isCompleted ? '#2ecc71' : '#f39c12' },
                     ]}
                   >
-                    {insp.isCompleted ? 'View' : 'Start'}
+                    {insp.isCompleted ? 'View' : (insp.status === 'ONGOING' ? 'Continue' : 'Start')}
                   </Text>
                 </TouchableOpacity>
               </View>

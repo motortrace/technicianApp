@@ -1,9 +1,8 @@
 // src/api/api.ts
-// src/api/api.ts
 import axios from "axios";
 import { getToken } from "../utils/authStorage";
 
-const LOCAL_IP = "192.168.98.149";
+const LOCAL_IP = "10.0.2.2";
 
 
 
@@ -20,7 +19,20 @@ api.interceptors.request.use(async (config) => {
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  console.log('API Request:', config.method?.toUpperCase(), config.url, config.data || config.params);
   return config;
 });
+
+// Response interceptor to log responses
+api.interceptors.response.use(
+  (response) => {
+    console.log('API Response:', response.config.method?.toUpperCase(), response.config.url, response.data);
+    return response;
+  },
+  (error) => {
+    console.log('API Error:', error.config?.method?.toUpperCase(), error.config?.url, error.response?.data || error.message);
+    return Promise.reject(error);
+  }
+);
 
 export default api;

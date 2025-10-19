@@ -1,6 +1,6 @@
 // src/api/technicianApi.ts
 
-const BASE_URL = "http://192.168.98.149:3000";
+const BASE_URL = "http://10.0.2.2:3000";
 
 // 1. Get UserProfile by Supabase User ID
 export async function fetchUserProfileId(supabaseUserId: string, token: string): Promise<string | null> {
@@ -80,7 +80,7 @@ export async function fetchInspectionReport(inspectionId: string, token: string)
 
 // Save completed inspection to backend
 export async function updateWorkOrderInspection(inspectionId: string, updateData: any, token: string): Promise<any> {
-  const res = await fetch(`${BASE_URL}/inspection-templates/inspections/${inspectionId}`, {
+  const res = await fetch(`${BASE_URL}/work-orders/inspections/${inspectionId}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
