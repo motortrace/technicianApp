@@ -449,6 +449,7 @@ const getTextColor = (status: string) => {
         startTime: li.startTime || li.start_time || li.startedAt || li.started_at || li.start || null,
         // map any returned actual minutes field if present
         actualMinutes: li.actualMinutes || li.actual_minutes || li.actual_minutes || undefined,
+        notes: li.notes || '', 
       })),
       parts: api.partsUsed || api.parts || [],
       services: api.services || [],
@@ -879,38 +880,12 @@ const removePhoto = (taskId: string, index: number) => {
 
 
 
-                {/* Issues Section */}
+                {/* Notes Section (replaces Issues) */}
                 <View style={{ marginTop: 12 }}>
-                  <View style={styles.issueHeader}>
-                    <Text style={styles.sectionTitle}>Issues</Text>
-                    <TouchableOpacity
-                      style={styles.newIssueBtn}
-                      onPress={() => setAddIssueModalVisible({ visible: true, taskId: task.id })}
-                    >
-                      <FeatherIcon name="plus" size={16} color="#fff" />
-                      <Text style={styles.newIssueBtnText}>New Issue</Text>
-                    </TouchableOpacity>
-                  </View>
-                  {taskIssues.length === 0 ? (
-                    <Text style={styles.noIssuesText}>No issues reported.</Text>
-                  ) : (
-                    taskIssues.map((issue: any, i: number) => (
-                      <TouchableOpacity
-                        key={i}
-                        style={styles.issueCard}
-                        onPress={() => {
-                          setSelectedIssue(issue);
-                          setShowIssueModal(true);
-                        }}
-                      >
-                        <Text style={styles.issueTitle}>
-                          {issue.issueType} ({issue.severity})
-                        </Text>
-                        <Text style={styles.issueDesc}>{issue.description}</Text>
-                        <Text style={styles.issueMeta}>Cost: LKR {issue.estimatedAdditionalCost}</Text>
-                      </TouchableOpacity>
-                    ))
-                  )}
+                  <Text style={styles.sectionTitle}>Notes</Text>
+                  <Text style={styles.taskMeta}>
+                    {task.notes && task.notes.trim().length > 0 ? task.notes : 'No notes for this labor.'}
+                  </Text>
                 </View>
 
                                 {/* QC after completion */}

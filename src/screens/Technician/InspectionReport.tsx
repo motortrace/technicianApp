@@ -5,11 +5,10 @@ import {
   Image,
   SafeAreaView,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import Mailer from "react-native-mail";
 import RNPrint from "react-native-print";
@@ -116,11 +115,8 @@ export default function InspectionReportScreen({ navigation, route }) {
                 <td class="status-${item.status.toLowerCase()}">${getStatusLabel(item.status)}</td>
                 <td>${item.notes}</td>
                 <td>
-                  ${item.photos
-                    .map(
-                      (photo: any) =>
-                        `<img src="${photo}" style="height:50px;width:50px;" />`
-                    )
+                  ${(Array.isArray(item.photos) ? item.photos.filter(photo => typeof photo === 'string') : [])
+                    .map((photo: any) => `<img src="${photo}" style="height:50px;width:50px;" />`)
                     .join("")}
                 </td>
               </tr>
@@ -162,36 +158,46 @@ export default function InspectionReportScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar backgroundColor={Colors.techPrimary} barStyle="light-content" />
-  <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Back */}
         <TouchableOpacity style={styles.backRow} onPress={() => navigation.goBack()}>
           <FeatherIcon name="arrow-left" size={18} color={Colors.techPrimary} />
           <Text style={styles.backText}>Back to Inspections</Text>
         </TouchableOpacity>
 
-        {/* Header (minimal, two-line) */}
+        {/* Modern Top Card with Vehicle Details */}
         <View style={styles.section}>
-          <View style={styles.minCard}>
-            <View style={styles.minLeft}>
+          <View style={styles.detailsCardAlt}>
+            <View style={styles.centerColumn}>
               <Text style={styles.workOrderNumberLarge} numberOfLines={1} ellipsizeMode="tail">
                 {inspection.workOrder?.workOrderNumber || inspection.workOrderNumber || inspection.workOrderId}
               </Text>
-              <Text style={styles.secondaryLine} numberOfLines={1} ellipsizeMode="tail">
-                {inspection.template?.name || inspection.system} • {formatDate(inspection.date)}
+              <Text style={styles.inspectionType} numberOfLines={1} ellipsizeMode="tail">
+                {inspection.template?.name || inspection.system}
+              </Text>
+              {/* <Text style={styles.vehicleText} numberOfLines={1} ellipsizeMode="tail">
+                {inspection.vehicle
+                  ? `${inspection.vehicle.make || ''} ${inspection.vehicle.model || ''} ${inspection.vehicle.year || ''}`.trim()
+                  : inspection.carModel}
+                {` (${inspection.vehicle?.licensePlate || inspection.vehicle?.license_plate || inspection.carPlate || ''})`}
+              </Text>
+              <Text style={styles.detailText} numberOfLines={1} ellipsizeMode="tail">
+                {inspection.technician}
+              </Text> */}
+              <Text style={styles.dateText} numberOfLines={1} ellipsizeMode="tail">
+                {formatDate(inspection.date)}
               </Text>
             </View>
-
-            <View style={styles.minRight}>
+            {/* <View style={styles.rightColumn}>
               {(() => {
                 const overall = getOverallStatus(inspection);
                 return (
-                  <View style={[styles.statusPillCompact, { backgroundColor: getStatusColor(overall) }]}> 
-                    <Text style={styles.statusPillTextWhite}>{getStatusLabel(overall)}</Text>
+                  <View style={[styles.statusPill, { backgroundColor: getStatusColor(overall) }]}> 
+                    <Text style={styles.statusPillText}>{getStatusLabel(overall)}</Text>
                   </View>
                 );
               })()}
-            </View>
+            </View> */}
           </View>
         </View>
 

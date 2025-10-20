@@ -1,6 +1,6 @@
 // src/api/technicianApi.ts
 
-const BASE_URL = "http://192.168.98.149:3000";
+const BASE_URL = "http://192.168.163.149:3000";
 
 // 1. Get UserProfile by Supabase User ID
 export async function fetchUserProfileId(supabaseUserId: string, token: string): Promise<string | null> {

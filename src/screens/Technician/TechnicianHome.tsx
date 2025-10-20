@@ -126,11 +126,38 @@ export default function TechnicianHomeScreen({ navigation, userName = "John" }: 
 
         setRecentWorkOrders(recent);
 
+        // Calculate hours spent: sum of actualMinutes for labors assigned to this technician
+        let totalMinutes = 0;
+        if (Array.isArray(woArray) && technicianId) {
+          const techIdStr = String(technicianId);
+          console.log('[HOURS DEBUG] technicianId:', techIdStr);
+          console.log('[HOURS DEBUG] woArray.length:', woArray.length);
+          for (const w of woArray) {
+            console.log('[HOURS DEBUG] WorkOrder:', w.id || w.workOrderId, 'labors:', w.labors?.length, 'laborItems:', w.laborItems?.length);
+            const labors = Array.isArray(w.labors) ? w.labors : Array.isArray(w.laborItems) ? w.laborItems : [];
+            for (const l of labors) {
+              if (!l) {
+                console.log('[HOURS DEBUG] Skipping null/undefined labor in work order', w.id || w.workOrderId);
+                continue;
+              }
+              let tid = l.technicianId || l.assignedTo || l.assignedTechnicianId || l.assigneeId || l.assigned_to || (l.technician && l.technician.id) || (l.assignedTo && l.assignedTo.id) || (l.assigned && l.assigned.id);
+              if (typeof tid === 'object' && tid !== null) tid = tid.id || tid.userId || tid.uuid;
+              const mins = Number(l.actualMinutes) || 0;
+              console.log('[HOURS DEBUG] laborId:', l.id, 'labor.tid:', tid, 'actualMinutes:', l.actualMinutes, 'match:', tid && String(tid) === techIdStr);
+              if (tid && String(tid) === techIdStr) {
+                totalMinutes += mins;
+                console.log('[HOURS DEBUG] Added', mins, 'minutes for labor', l.id, 'to total. New totalMinutes:', totalMinutes);
+              }
+            }
+          }
+          console.log('[HOURS DEBUG] FINAL totalMinutes:', totalMinutes);
+        }
+        const totalHours = Math.round((totalMinutes / 60) * 10) / 10; // 1 decimal place
         setCounts((c) => ({
           ...c,
           workOrders: { total: totalWorkOrders, completed: completedWorkOrders },
           inspections: { total: totalIns, completed: completedIns },
-          hoursSpent: Array.isArray(woArray) ? woArray.reduce((s: number, w: any) => s + (Number(w.actualTime) || 0), 0) : c.hoursSpent,
+          hoursSpent: totalHours,
         }));
       } catch (err) {
         console.warn("loadCounts error", err);
@@ -342,7 +369,7 @@ export default function TechnicianHomeScreen({ navigation, userName = "John" }: 
         </View>
 
         {/* Quick Actions */}
-        <View style={styles.actionsRow}>
+        {/* <View style={styles.actionsRow}>
           <TouchableOpacity style={styles.actionBtn}>
             <FeatherIcon name="clock" size={20} color={Colors.techPrimary} />
             <Text style={styles.actionLabel}>Hours Spent</Text>
@@ -368,11 +395,11 @@ export default function TechnicianHomeScreen({ navigation, userName = "John" }: 
               {counts.qc.completed}/{counts.qc.total}
             </Text>
           </TouchableOpacity>
-        </View>
+        </View> */}
 
         {/* Reported Issues */}
 {/* Reported Issues - Vertical List */}
-<View style={styles.section}>
+{/* <View style={styles.section}>
   <Text style={styles.sectionTitle}>Reported Issues</Text>
   {reportedIssues.map((issue) => (
     <TouchableOpacity
@@ -407,7 +434,7 @@ export default function TechnicianHomeScreen({ navigation, userName = "John" }: 
       <Text style={styles.issueWorkOrder}>WO: {issue.workOrderId}</Text>
     </TouchableOpacity>
   ))}
-</View>
+</View> */}
 
 
         {/* Recent Work Orders (live) */}
@@ -424,7 +451,7 @@ export default function TechnicianHomeScreen({ navigation, userName = "John" }: 
                 <View style={styles.statusCapsule}>
                   <Text style={styles.statusText}>{wo.status ?? wo.workflowStep ?? "UNKNOWN"}</Text>
                 </View>
-                <Text style={styles.timeText}>{(wo.laborCountForTech ?? 0) + " Tasks"}</Text>
+                
               </TouchableOpacity>
             ))}
           </ScrollView>

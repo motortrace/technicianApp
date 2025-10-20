@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   SafeAreaView,
   StatusBar,
   StyleSheet,
@@ -9,17 +10,17 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Alert,
 } from "react-native";
 import FeatherIcon from "react-native-vector-icons/Feather";
-import { useAuth } from "../../context/AuthContext"; // updated path
 import Colors from "../../constants/colors";
+import { useAuth } from "../../context/AuthContext"; // updated path
 
 export default function LoginScreen() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -70,17 +71,17 @@ export default function LoginScreen() {
             placeholderTextColor="#aaa"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            secureTextEntry={!showPassword}
           />
+          <TouchableOpacity onPress={() => setShowPassword((v) => !v)}>
+            <FeatherIcon name={showPassword ? "eye-off" : "eye"} size={18} color="#999" />
+          </TouchableOpacity>
         </View>
 
         <TouchableOpacity style={styles.loginBtn} onPress={handleLogin} disabled={loading}>
           {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.loginText}>Login</Text>}
         </TouchableOpacity>
 
-        <TouchableOpacity>
-          <Text style={styles.forgotText}>Forgot Password?</Text>
-        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );

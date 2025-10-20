@@ -93,7 +93,7 @@ export default function WorkOrderListScreen({ navigation }: { navigation: any })
 
   const getWorkOrderProgress = (labors: Labor[] = []) => {
     // Defensive: ensure labors is an array
-    if (!labors || !Array.isArray(labors)) return '0/0 Tasks';
+    
 
     const total = labors.filter(Boolean).length; // ignore null/undefined entries
 
@@ -104,7 +104,7 @@ export default function WorkOrderListScreen({ navigation }: { navigation: any })
       return acc;
     }, 0);
 
-    return `${completed}/${total} Tasks`;
+    
   };
 
   const filteredWorkOrders =

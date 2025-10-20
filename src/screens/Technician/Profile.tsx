@@ -22,7 +22,7 @@ export default function ProfileScreen({ navigation }: any) {
   // We only need counts and profile summary for this screen
   const [counts, setCounts] = useState({ totalWorkOrders: 0, completedTasks: 0, inspections: 0 });
 
-  const handleEditProfile = () => navigation.navigate("EditProfile");
+  // Edit Profile button removed; handler no longer needed
 
   const handleLogout = async () => {
     await logout(); // clear token and reset auth
@@ -146,42 +146,8 @@ export default function ProfileScreen({ navigation }: any) {
           <Text style={styles.name}>{profile?.name || user?.email || 'Technician'}</Text>
           <Text style={styles.role}>{profile?.role || 'Field Technician'}</Text>
 
-          <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-                <Text style={styles.statNumber}>{counts.totalWorkOrders}</Text>
-              <Text style={styles.statLabel}>Work Orders</Text>
-            </View>
-            <View style={styles.statCard}>
-                <Text style={styles.statNumber}>{counts.completedTasks}</Text>
-              <Text style={styles.statLabel}>Tasks Completed</Text>
-            </View>
-            <View style={styles.statCard}>
-                <Text style={styles.statNumber}>{counts.inspections}</Text>
-              <Text style={styles.statLabel}>Inspections</Text>
-            </View>
-          </View>
 
-          <View style={styles.infoRow}>
-            <FeatherIcon name="hash" size={16} color="#555" />
-              <Text style={styles.infoText}>{profile?.id || technicianId || '—'}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <FeatherIcon name="mail" size={16} color="#555" />
-              <Text style={styles.infoText}>{profile?.email || user?.email || ''}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <FeatherIcon name="phone" size={16} color="#555" />
-              <Text style={styles.infoText}>{profile?.phone || ''}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <FeatherIcon name="calendar" size={16} color="#555" />
-              <Text style={styles.infoText}>Joined: {profile?.joined ? new Date(profile.joined).toLocaleDateString() : '—'}</Text>
-          </View>
-
-          <TouchableOpacity style={styles.editBtn} onPress={handleEditProfile}>
-            <FeatherIcon name="edit-2" size={16} color="#fff" />
-            <Text style={styles.editBtnText}>Edit Profile</Text>
-          </TouchableOpacity>
+          {/* Edit Profile button removed as requested */}
         </View>
 
         {/* Settings Card */}
